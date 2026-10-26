@@ -398,6 +398,37 @@ full-set consolidated table above.
 
 ### WorldSense by video duration
 
+#### Prepared Qwen 3.8 Omni Flash comparison on >5-minute questions
+
+The shared 379-question JSONL comes directly from the re-encoded WorldSense
+media manifest, filtered on cut duration strictly above 300 seconds:
+
+```bash
+jq -c 'select(.duration > 300)' /mnt/ceph_rbd/data/avqa_project/WorldSense/worldsense_reencoded_over30m_max18m/worldsense_test_cut_reencoded_over30m_max18m.jsonl > /mnt/ceph_rbd/data/avqa_project/WorldSense/worldsense_test_cut_over5min_379.jsonl
+```
+
+It has already been generated at
+`/mnt/ceph_rbd/data/avqa_project/WorldSense/worldsense_test_cut_over5min_379.jsonl`.
+The launchers read the model name, URL, and API key from
+`DSPy/dspy_avqa/yamls/config_AVUT_qwen_api_latest.yaml`. Outputs go to separate directories under
+`/mnt/ceph_rbd/data/avqa_project/WorldSense/worldsense_over5min_qwen38omni_flash`.
+
+```bash
+bash scripts/run_worldsense_over5min_qwen.sh
+bash scripts/run_worldsense_over5min_qwen_direct.sh
+```
+
+`11` uses the existing o3 medium planner prompt, six-call budget, and
+`ask_caption`/`ask_perception` tools, with Qwen for both tools. Its first caption
+is generated live by Qwen because the existing first-caption cache contains
+Gemini responses. `D` calls Qwen directly once per question without a planner.
+Both run in non-thinking and video-only modes. Captioning uses the
+[Alibaba Cloud documented non-thinking defaults](https://help.aliyun.com/en/model-studio/qwen-api-via-openai-chat-completions)
+for Qwen3.8-Omni-Flash (temperature 0.7, top-p 0.8, top-k 20,
+repetition penalty 1.05), with fps 2 and seed 1234. Perception QA and Direct use
+temperature 0, top-p 1, top-k 0, fps 2, and seed 1234.
+These are prepared runs and are not included in the audited results above.
+
 The WorldSense split uses the same full-set protocol. Its four source-manifest
 buckets contain all 3,172 questions. Experiment O here is the completed
 3,172-checkpoint audit used by the tool-detail tables below; the main table at

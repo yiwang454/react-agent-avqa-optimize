@@ -1,0 +1,19 @@
+# Model name, endpoint, and API key are loaded from config_AVUT_qwen_api_latest.yaml
+# by the launcher and passed through QWEN_* environment variables.
+task:
+  video_only: true
+  enable_thinking: false
+  timeout: 180
+  max_retries: 3
+  qwen_delay_s: 1.0
+
+sampling_params:
+  # Alibaba Cloud Qwen3.8-Omni-Flash non-thinking defaults.
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  repetition_penalty: 1.05
+  max_tokens: 4096
+  fps: 2.0
+  max_frames: 128
+  seed: 1234

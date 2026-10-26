@@ -285,7 +285,11 @@ def call_qwen_messages(
             if use_audio_in_video is not None:
                 mm_processor_kwargs["use_audio_in_video"] = use_audio_in_video
             extra_body["mm_processor_kwargs"] = mm_processor_kwargs
-            if enable_thinking is not None and _env_flag("QWEN_INCLUDE_ENABLE_THINKING", True):
+            if (
+                enable_thinking is not None
+                and _env_flag("QWEN_INCLUDE_ENABLE_THINKING", True)
+                and not model.startswith("qwen3.8-omni")
+            ):
                 extra_body.setdefault("chat_template_kwargs", {})["enable_thinking"] = enable_thinking
 
             request_kwargs: Dict[str, Any] = {
@@ -300,6 +304,8 @@ def call_qwen_messages(
             }
             if effective_seed is not None:
                 request_kwargs["seed"] = effective_seed
+            if enable_thinking is not None and model.startswith("qwen3.8-omni"):
+                request_kwargs["reasoning_effort"] = "xhigh" if enable_thinking else "none"
             if resolved_stream:
                 request_kwargs["stream_options"] = {"include_usage": True}
 

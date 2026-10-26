@@ -1,0 +1,29 @@
+task:
+  input_jsonl: "/mnt/ceph_rbd/data/avqa_project/avut_jsonls/avut_cuts_human_av_seperated.jsonl"
+  caption_dir: null
+  caption_based: false
+  video_only: false
+  enable_thinking: true
+  select_criteria: supervisions.custom.task_type
+  select_value: all
+  qa_template_name: QA_PROMPT_TEMPLATE
+  batch_size: 1
+  parallel_qwen: false
+  qwen_delay_s: 1.0
+  max_retries: 3
+  timeout: 180
+  video_only: true
+
+model:
+  qwen_model: qwen3.8-omni-flash
+  qwen_base_url: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
+  # qwen_api_key: "sk-1ede2f15df4249c29f3ef80377644ece"
+  qwen_api_key: "sk-a649b854ba024363afc952325b514709"
+
+sampling_params:
+  temperature: 0.6
+  top_p: 0.95
+  top_k: 20
+  max_tokens: 4096
+  fps: 2.0
+  max_frames: 128
