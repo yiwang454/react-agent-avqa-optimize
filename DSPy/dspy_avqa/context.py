@@ -29,7 +29,14 @@ CAPTION_CACHE_SCOPE_CHOICES = ("all", "first_call_only")
 _CAPTION_CACHE_SCOPE_SET = set(CAPTION_CACHE_SCOPE_CHOICES)
 PLANNER_PROVIDER_DEEPSEEK = "deepseek"
 PLANNER_PROVIDER_ELM_GPT = "elm_gpt"
-_PLANNER_PROVIDER_SET = {PLANNER_PROVIDER_DEEPSEEK, PLANNER_PROVIDER_ELM_GPT}
+PLANNER_PROVIDER_GEMINI = "gemini"
+PLANNER_PROVIDER_OPENAI_COMPATIBLE = "openai_compatible"
+_PLANNER_PROVIDER_SET = {
+    PLANNER_PROVIDER_DEEPSEEK,
+    PLANNER_PROVIDER_ELM_GPT,
+    PLANNER_PROVIDER_GEMINI,
+    PLANNER_PROVIDER_OPENAI_COMPATIBLE,
+}
 
 
 def default_planner_workflow_prompt() -> str:
@@ -90,6 +97,8 @@ def resolve_planner_model(provider: str) -> str:
     """Resolve a provider-specific planner model while retaining legacy fallback."""
     if provider == PLANNER_PROVIDER_ELM_GPT:
         return pick_env("PLANNER_MODEL", "DEEPSEEK_MODEL", default="gpt-5-mini")
+    if provider in {PLANNER_PROVIDER_GEMINI, PLANNER_PROVIDER_OPENAI_COMPATIBLE}:
+        return pick_env("PLANNER_MODEL", default="")
     return pick_env("DEEPSEEK_MODEL", "PLANNER_MODEL", default="deepseek-v4-pro")
 
 
@@ -266,6 +275,8 @@ class AVQARuntimeContext:
         self.planner_provider = normalize_planner_provider(self.planner_provider)
         if not self.planner_model.strip():
             self.planner_model = resolve_planner_model(self.planner_provider)
+        if not self.planner_model.strip():
+            raise ValueError(f"PLANNER_MODEL is required for {self.planner_provider} planner")
         self.caption_placement = normalize_caption_placement(self.caption_placement)
         self.caption_cache_scope = normalize_caption_cache_scope(self.caption_cache_scope)
         if self.caption_cache_dir is not None:
@@ -483,7 +494,7 @@ def _configure_native_litellm(context: AVQARuntimeContext) -> dspy.BaseLM:
         "num_retries": context.planner_max_retries,
         "cache": False,
     }
-    if context.planner_provider == PLANNER_PROVIDER_DEEPSEEK:
+    if context.planner_provider in {PLANNER_PROVIDER_DEEPSEEK, PLANNER_PROVIDER_OPENAI_COMPATIBLE}:
         lm_kwargs["api_base"] = context.planner_api_base
     if _env_is_set("PLANNER_TEMPERATURE"):
         lm_kwargs["temperature"] = context.planner_temperature
@@ -560,6 +571,14 @@ def configure_deepseek_lm(context: AVQARuntimeContext) -> dspy.BaseLM:
     one-completion DeepSeekDSPyLM wrapper.
     """
     backend = os.environ.get("DSPY_PLANNER_LM_BACKEND", "native_litellm").strip().lower()
+    if context.planner_provider == PLANNER_PROVIDER_GEMINI:
+        if backend not in {"native", "native_litellm", "litellm", "openai_compatible", "gemini_legacy"}:
+            raise ValueError("Gemini planner requires the legacy Gemini backend")
+        from .gemini_planner_lm import GeminiPlannerLM
+
+        lm = GeminiPlannerLM(context)
+        dspy.configure(lm=lm)
+        return lm
     if backend in {"custom", "deepseek_custom", "legacy"}:
         if context.planner_provider != PLANNER_PROVIDER_DEEPSEEK:
             raise ValueError(

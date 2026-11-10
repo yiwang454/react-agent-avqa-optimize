@@ -1,0 +1,6 @@
+model:
+  provider: openai_compatible
+  name: qwen3.8-omni-flash
+sampling_params:
+  temperature: 0.6
+  max_tokens: 4096
