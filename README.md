@@ -36,12 +36,12 @@ unique output IDs, 1,197 parsed answers, complete inference-only metadata, and
 
 ### AVUT
 
-| No. | Experiment | Reasoning effort | Available tools | Accuracy | Input tok. | Output thinking tok. | Output non-thinking tok. | Tool calls | Cost | Latency |
-| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| D | Gemini 2.5 Flash Direct OmniLLM | Gemini default thinking | none (direct video QA) | 79.35% (1376/1734) | 11.457k | 0.143k | 0.006k | 0.000 | $0.00437 | — |
-| O | Full OmniAgent (o3) | high | `Audio_EventList`, `Audio_EventLocation`, `audio_ASR`, `audio_global_caption`, `audio_qa`, `video_clip_qa`, `video_global_qa`, `video_metadata` | 77.16% (1338/1734) | 33.898k | 3.266k | 1.006k | 6.382 | $0.08312 | — |
-| 11 | o3 Basic Tools | medium | `ask_caption`, `ask_perception` | **80.57% (1397/1734)** | 9.081k | 0.490k | 0.263k | 1.777 | $0.01594 | 27.55 s‡ |
-| 13 | o3 + Both Omni Clip Tools | medium | `ask_caption`, `ask_perception`, `omni_clip_caption`, `omni_clip_perception` | 79.24% (1374/1734) | 9.426k | 0.671k | 0.293k | 1.943 | $0.01884 | — |
+| No. | Experiment | Local path | Reasoning effort | Available tools | Accuracy | Input tok. | Output thinking tok. | Output non-thinking tok. | Tool calls | Cost | Latency |
+| ---: | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| D | Gemini 2.5 Flash Direct OmniLLM | - | Gemini default thinking | none (direct video QA) | 79.35% (1376/1734) | 11.457k | 0.143k | 0.006k | 0.000 | $0.00437 | — |
+| O | Full OmniAgent (o3) | [result_dir](/mnt/ceph_rbd/data/avqa_project/avut/OmniAgent_avut_full1734_safe_duration_with_metrics/) | high | `Audio_EventList`, `Audio_EventLocation`, `audio_ASR`, `audio_global_caption`, `audio_qa`, `video_clip_qa`, `video_global_qa`, `video_metadata` | 77.16% (1338/1734) | 33.898k | 3.266k | 1.006k | 6.382 | $0.08312 | — |
+| 11 | o3 Basic Tools | - | medium | `ask_caption`, `ask_perception` | **80.57% (1397/1734)** | 9.081k | 0.490k | 0.263k | 1.777 | $0.01594 | 27.55 s‡ |
+| 13 | o3 + Both Omni Clip Tools | [result_dir](/mnt/ceph_rbd/data/avqa_project/avut/avut_dspy_free_react_o3_gemini25flash_both_omni_clip_tools_whole_video_timestamp3_maxturns6/) | medium | `ask_caption`, `ask_perception`, `omni_clip_caption`, `omni_clip_perception` | 79.24% (1374/1734) | 9.426k | 0.671k | 0.293k | 1.943 | $0.01884 | — |
 
 ‡ AVUT-11 has 1,733 non-null retry-adjusted latency values. Its one terminal
 failure retains wall-clock and successful-call timing but correctly stores
@@ -50,12 +50,12 @@ question latencies.
 
 ### WorldSense
 
-| No. | Experiment | Output | Reasoning effort | Available tools | Accuracy | Input tok. | Output thinking tok. | Output non-thinking tok. | Tool calls | Cost | Latency |
-| ---: | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| D | Gemini 2.5 Flash Direct OmniLLM | [JSONL](artifacts/results/worldsense/direct_gemini_2_5_flash/output_test.jsonl) | Gemini default thinking | none (direct video QA) | 56.43% (1790/3172) | 22.517k | 0.289k | 0.014k | 0.000 | $0.00874 | — |
-| O | Full OmniAgent (o3), repair pending; 2852/3172 answered | [JSONL.gz](artifacts/results/worldsense/omniagent_replication/output_test.jsonl.gz) | high | `Audio_EventList`, `Audio_EventLocation`, `audio_ASR`, `audio_global_caption`, `audio_qa`, `video_clip_qa`, `video_global_qa`, `video_metadata` | **59.57% (1699/2852)†** | 62.003k | 3.820k | 1.211k | 6.652 | $0.10155 | — |
-| 11 | o3 Basic Tools | [JSONL.gz](artifacts/results/worldsense/experiment_11_basic_tools/output_test.jsonl.gz) | medium | `ask_caption`, `ask_perception` | **58.39% (1852/3172)** | 17.721k | 0.629k | 0.313k | 1.986 | $0.02099 | 31.29 s |
-| 13 | o3 + Both Omni Clip Tools | [JSONL.gz](artifacts/results/worldsense/experiment_13_both_omni_clip_tools/output_test.jsonl.gz) | medium | `ask_caption`, `ask_perception`, `omni_clip_caption`, `omni_clip_perception` | 57.88% (1836/3172) | 20.307k | 0.859k | 0.354k | 2.087 | $0.02493 | — |
+| No. | Experiment | Output | Local path | Reasoning effort | Available tools | Accuracy | Input tok. | Output thinking tok. | Output non-thinking tok. | Tool calls | Cost | Latency |
+| ---: | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| D | Gemini 2.5 Flash Direct OmniLLM | [JSONL](artifacts/results/worldsense/direct_gemini_2_5_flash/output_test.jsonl) | [result_dir](/mnt/ceph_rbd/data/avqa_project/WorldSense/mllm_instruct_opt/worldsense_gemini2.5flash_direct_baseline_full/) | Gemini default thinking | none (direct video QA) | 56.43% (1790/3172) | 22.517k | 0.289k | 0.014k | 0.000 | $0.00874 | — |
+| O | Full OmniAgent (o3), repair pending; 2852/3172 answered | [JSONL.gz](artifacts/results/worldsense/omniagent_replication/output_test.jsonl.gz) | [result_dir](/mnt/ceph_rbd/data/avqa_project/WorldSense/OmniAgent_worldsense_reencoded_over30m_max18m_with_metrics/) | high | `Audio_EventList`, `Audio_EventLocation`, `audio_ASR`, `audio_global_caption`, `audio_qa`, `video_clip_qa`, `video_global_qa`, `video_metadata` | **59.57% (1699/2852)†** | 62.003k | 3.820k | 1.211k | 6.652 | $0.10155 | — |
+| 11 | o3 Basic Tools | [JSONL.gz](artifacts/results/worldsense/experiment_11_basic_tools/output_test.jsonl.gz) | [result_dir](/mnt/ceph_rbd/data/avqa_project/WorldSense/worldsense_dspy_free_react_o3_gemini25flash_basic_tools_whole_video_timestamp3_maxturns6/) | medium | `ask_caption`, `ask_perception` | **58.39% (1852/3172)** | 17.721k | 0.629k | 0.313k | 1.986 | $0.02099 | 31.29 s |
+| 13 | o3 + Both Omni Clip Tools | [JSONL.gz](artifacts/results/worldsense/experiment_13_both_omni_clip_tools/output_test.jsonl.gz) | [result_dir](/mnt/ceph_rbd/data/avqa_project/WorldSense/worldsense_dspy_free_react_o3_gemini25flash_both_omni_clip_tools_whole_video_timestamp3_maxturns6/) | medium | `ask_caption`, `ask_perception`, `omni_clip_caption`, `omni_clip_perception` | 57.88% (1836/3172) | 20.307k | 0.859k | 0.354k | 2.087 | $0.02493 | — |
 
 WorldSense-11 has a non-null retry-adjusted latency for every one of its 3,172
 questions. Full-set accuracy is used throughout the three main tables except
